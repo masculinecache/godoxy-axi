@@ -1,0 +1,122 @@
+=== godoxy-axi live CLI transcript (real bin/godoxy-axi vs disposable mock GoDoxy API) ===
+API_URL: http://127.0.0.1:42349
+
+$ godoxy-axi    [exit 0]
+bin: ~/.no-mistakes/worktrees/b73c7e1c507b/01M9Y4VXH7JT28DFYKTM80X1MC/bin/godoxy-axi
+api: http://127.0.0.1:42349
+description: GoDoxy reverse proxy routes for the selfhost stack (API-view)
+routes: 3 (1 hostapps, 2 docker, 1 excluded)
+middlewares: 2
+acl: 3 allow / 1 deny
+count: 3 of 4 total
+routes[3]{name,target,source}:
+  netdata,"http://127.0.0.1:19999",hostapps
+  whoami,"http://whoami:80",docker
+  grafana,"http://grafana:3000",docker
+help[1]: Run `godoxy-axi routes` for all routes
+help[2]: Run `godoxy-axi route <name>` for a route's detail
+
+$ godoxy-axi routes   [exit 0]
+routes[3]{name,target,middlewares,source}:
+  netdata,"http://127.0.0.1:19999","oidc, cf-realip",hostapps
+  whoami,"http://whoami:80",-,docker
+  grafana,"http://grafana:3000",-,docker
+help[1]: Run `godoxy-axi route <name>` for details
+
+$ godoxy-axi routes --source docker   [exit 0]
+routes[2]{name,target,middlewares,source}:
+  whoami,"http://whoami:80",-,docker
+  grafana,"http://grafana:3000",-,docker
+help[1]: Run `godoxy-axi route <name>` for details
+
+$ godoxy-axi routes --source hostapps   [exit 0]
+routes[1]{name,target,middlewares,source}:
+  netdata,"http://127.0.0.1:19999","oidc, cf-realip",hostapps
+help[1]: Run `godoxy-axi route <name>` for details
+
+$ godoxy-axi route netdata   [exit 0]
+name: netdata
+target: "http://127.0.0.1:19999"
+source: hostapps
+scheme: http
+host: 127.0.0.1
+port: 19999
+middlewares: "oidc, cf-realip"
+health: healthy
+latency: 1ms
+uptime: 120s
+
+$ godoxy-axi route whoami   [exit 0]
+name: whoami
+target: "http://whoami:80"
+source: docker
+scheme: http
+host: whoami
+port: 80
+middlewares: -
+container: whoami
+state: running
+
+$ godoxy-axi hostapps   [exit 0]
+hostapps[1]{name,target}:
+  netdata,"http://127.0.0.1:19999"
+
+$ godoxy-axi containers   [exit 0]
+containers[3]{name,state,image,target}:
+  whoami,running,traefik/whoami,"http://whoami:80"
+  grafana,running,"grafana/grafana:11.0.0","http://grafana:3000"
+  db,exited,"postgres:16",-
+
+$ godoxy-axi acl   [exit 0]
+allow[3]{entry}:
+  "ip:10.0.0.0/8"
+  "ip:192.168.0.0/16"
+  "ip:8.8.8.8/32"
+deny[1]{entry}:
+  "ip:8.8.8.8/32"
+
+$ godoxy-axi config   [exit 0]
+autocert: cloudflare (2 domains)
+middlewares[2]{name}:
+  CloudflareRealIP
+  redirectHTTP
+acl: 3 allow / 1 deny
+help[1]: Run `godoxy-axi acl` for the full lists
+
+$ godoxy-axi --help   [exit 0]
+usage: godoxy-axi [command] [args] [flags]
+commands:
+  (none)=overview, routes, route, hostapps, containers, acl, config
+flags: --help (after command)
+
+examples:
+  godoxy-axi
+  godoxy-axi routes
+  godoxy-axi route netdata
+  godoxy-axi acl
+  godoxy-axi containers
+
+$ godoxy-axi routes --help   [exit 0]
+usage: godoxy-axi routes
+All proxy routes (live state from GoDoxy API)
+flags: --source <hostapps|docker>, --limit <n>, --help
+examples:
+  godoxy-axi routes
+  godoxy-axi routes --source docker
+
+$ godoxy-axi bogus   [exit 2]
+error: unknown command: bogus
+code: USAGE
+help[1]: valid commands: overview, routes, route, hostapps, containers, acl, config
+help[2]: Run `godoxy-axi --help` for usage
+
+$ godoxy-axi route nope   [exit 1]
+error: route not found: nope
+code: NOT_FOUND
+help[1]: Run `godoxy-axi routes` to list routes
+
+=== HTTP methods observed by the mock server ===
+GET /api/v1/route/list
+GET /api/v1/file/content?type=config&filename=config.yml
+GET /api/v1/docker/containers
+(all GET: true)

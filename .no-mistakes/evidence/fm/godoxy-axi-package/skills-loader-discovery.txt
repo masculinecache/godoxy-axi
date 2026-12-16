@@ -1,0 +1,30 @@
+=== skills loader discovery against local packaged skill (skill/SKILL.md) ===
+Probe dir contents:
+.:
+package.json
+skill
+
+./skill:
+SKILL.md
+
+
+│
+●   pi  Agent detected — installing non-interactively
+│
+◇  Source: /tmp/skills-probe
+│
+◇  Local path validated
+│
+◇  Found 1 skill
+
+│
+◇  Available Skills
+│
+│    godoxy-axi
+│
+│      GoDoxy reverse proxy routes for the selfhost stack — list routes, inspect a route, ACL rules, middlewares. Use whenever the user asks about reverse proxy routes, subdomains, proxy config, hostapps, what domain points where, or proxy ACL/middlewares. Also use when the user mentions "godoxy", "reverse proxy", "routes", "hostapps", "proxy config", "subdomain".
+
+│
+└  Use --skill <name> to install specific skills
+
+exit=0

@@ -1,0 +1,30 @@
+=== Byte-identical CLI verification (sha256) ===
+common.mjs:
+e4f0f61e14957d7dbdce87a7d15bad6d815c2c15779411aaa72781b57a5ea840  ~/.local/opt/axi/common.mjs
+e4f0f61e14957d7dbdce87a7d15bad6d815c2c15779411aaa72781b57a5ea840  bin/common.mjs
+
+godoxy-axi (source .mjs vs bin/godoxy-axi):
+30c1ad1fcc3e0870dd78e82bffcc139bcc6ad0e5d25967cec7948bfbd94a7d32  ~/.local/opt/axi/godoxy-axi.mjs
+30c1ad1fcc3e0870dd78e82bffcc139bcc6ad0e5d25967cec7948bfbd94a7d32  bin/godoxy-axi
+
+=== npm packed tarball contents (files field) ===
+npm notice 1.5kB README.md
+npm notice 4.7kB bin/common.mjs
+npm notice 13.0kB bin/godoxy-axi
+npm notice 619B package.json
+npm notice 3.1kB skill/SKILL.md
+
+=== No secrets.* in workflows (git grep) ===
+(no secrets refs - OK)
+
+=== publish.yml OIDC permission ===
+.github/workflows/publish.yml:12:  id-token: write
+.github/workflows/publish.yml:33:      - run: npm publish --access public
+package.json:13:  "publishConfig": { "access": "public", "provenance": true }
+
+=== Conventional commits base..target ===
+8425dcd ci: add CI, OIDC trusted-publishing workflow, and dependabot
+5271ffe test: cover CLI commands against a mock GoDoxy API
+c6ce8c9 feat: bundle godoxy-axi skill for npx skills add
+09a197f feat: package godoxy-axi CLI as @masculinecache/godoxy-axi
+c613df4 chore: add masculinecache identity guard and agent memory
