@@ -10,6 +10,7 @@ on:
 # workflow's GitHub-issued identity token.
 permissions:
   id-token: write
+  packages: write
   contents: read
 
 jobs:
@@ -31,3 +32,15 @@ jobs:
       - run: npm test
 
       - run: npm publish --access public
+
+      # Mirror to GitHub Packages for redundancy.
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version: '24'
+          registry-url: 'https://npm.pkg.github.com'
+          scope: '@masculinecache'
+          package-manager-cache: false
+
+      - run: npm publish --access public --provenance=false --registry https://npm.pkg.github.com
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
